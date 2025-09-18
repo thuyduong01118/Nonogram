@@ -1,71 +1,139 @@
-# nonograms
-A nonogram puzzle solver in Python 3.
+Chương 1: Giới thiệu
+🎯 Tổng quan bài toán
 
-# About
-I was introduced to nonogram puzzles recently, and they reminded me of the kinds of problems you encounter on algorithm practice sites. 
+Nonogram là trò chơi giải đố logic dựa trên việc tô màu các ô trong lưới.
 
-It seemed like it would be fun to build a nonogram solver from scratch, so I intentionally didn't look up any existing approaches and dove into the problem. In the process, I also ended up building a web scraper for a large online nonogram puzzle database to test my algorithm against.[^1]
+Độ phức tạp tăng theo kích thước bàn chơi → dễ gây bế tắc cho người chơi.
 
-I ended up with a pretty competent solver that only got stuck on inferences that weren't obvious to me as a human (though I'm definitely a nonogram novice). **It solved 87% of the ~4000 puzzles I scraped**.[^2]
+🎯 Mục tiêu đề tài
 
-At the bottom of this readme, you can see some examples of puzzles it successfully solved and didn't solve.  
+Xây dựng một AI hỗ trợ người chơi Nonogram bằng cách đưa ra gợi ý thông minh.
 
-Additionally, [demos/solutions.gif](demos/solutions.gif) (_warning: flashing examplery_) shows the command line output of the solver running on all my test puzzles. It was fun to see my solver algorithm cruise through hundreds of puzzles that would each take me a good 20 minutes and a calculator to figure out.
+AI hoạt động như người hướng dẫn, không giải hộ hoàn toàn.
 
+🎯 Giải pháp
 
-# Approach
-In the parlance of the papers I'll describe in a moment, I was focusing on "line solving". I analyze rows and columns one at a time with respect to their current state and clues, filling in tiles only with certainty (as opposed to applying search algorithms/guess and check).
+Sử dụng Constraint Satisfaction Problem (CSP) để suy luận các ô chắc chắn.
 
-To make more progress with this approach, it looked like I was going to need to start adding much more complicated inference rules to solve the long tail of edge cases supported by the puzzle rules. This was a bit surprising to me!
+Thay vì đoán mò → AI dựa trên logic để đưa ra nước đi hợp lý nhất.
 
-In fact, it turns out that nonograms are actually a pretty tricky NP-complete problem with several [research](https://ir.nctu.edu.tw/bitstream/11536/22772/1/000324586300005.pdf) [papers](https://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.177.76&rep=rep1&type=pdf) dedicated to solver algorithms!
+🎯 Ý nghĩa
 
-So, I think I've mostly had my fun with this project. It was cool to make some testing infrastructure that gave me an accuracy percentage I could improve. If I were to revisit this in the future, it could be interesting to try and implement an algorithm straight from a paper, something I don't have much experience with.
+Người chơi: Dễ tiếp cận hơn, giữ được sự thú vị.
 
-For fun, here's a snapshot of what my workflow looked like while developing and testing the solver:
-![](demos/workflow.png)
+AI: Ứng dụng thực tế trong game logic.
 
-# Gallery
+Cá nhân: Cơ hội áp dụng kiến thức AI và rèn luyện tư duy logic.
 
+Chương 2: Các nghiên cứu liên quan
+♟️ Cờ vua (Chess)
 
-### Successful Solves
-![](demos/heart-unsolved.png)  
-![](demos/heart-solved.png) 
+Deep Blue (1997) đánh bại Garry Kasparov.
 
-I was a bit too lazy to figure out a good way to render the hint columns above and aside the puzzles, so those will be missing from here on out. (The above were just screenshots from a puzzle I recreated in an online puzzle maker.)
+Dựa vào sức mạnh tính toán, không phải tư duy như con người.
 
-Nevertheless, ChatGPT was great for giving me a fairly ready-to-use GIF maker for my solutions, so we can enjoy these:
+🔢 Sudoku
 
-![](demos/heart_solve.gif)
-![](demos/dolphin_solve.gif)
-![](demos/keyboard_solve.gif)
-![](demos/dolphin.png) 
-![](demos/castle_solve.gif) 
+Bài toán logic tương tự Nonogram.
 
+AI giải bằng CSP: mỗi hàng/cột phải có đủ số từ 1–9.
 
-### Unsuccessful Solves
+💣 Game dò mìn (Minesweeper)
 
-Orange squares represent the remaining unsolved portions of a puzzle.
+Suy luận từ các con số để xác định ô an toàn hoặc chứa mìn.
 
-![](demos/bird-unsolved.png)  
-![](demos/failed_small.gif)
+Tương tự Nonogram, dựa hoàn toàn vào logic.
 
-🟧🟧⬜⬜🟧⬜⬜🟧🟧🟧🟧  
-🟧🟧⬜⬜🟧🟧🟧⬛🟧🟧🟧  
-⬜⬜⬜🟧⬛⬛⬛⬛⬛🟧⬜  
-⬜🟧⬛⬛⬛🟧🟧🟧🟧🟧🟧  
-🟧🟧⬛⬛⬛🟧🟧🟧⬛🟧⬜  
-⬜⬜⬜🟧🟧🟧⬛⬛🟧🟧🟧  
-🟧🟧⬜⬜🟧🟧🟧🟧🟧🟧🟧  
+Chương 3: Phương pháp đề xuất
+🔹 Cơ sở lý thuyết
 
-Correct solution to above puzzle:
+Xem Nonogram là CSP:
 
-![](demos/bird-solved.png)
+Biến (Variables): Mỗi ô trên lưới.
 
-![](demos/broken.png.png)
+Miền giá trị (Domains): Tô (X) hoặc để trống ( ).
 
-![](demos/ufo_solve_failed.gif)
+Ràng buộc (Constraints): Clues hàng/cột.
 
-[^1]: I'm not going to name the database or provide my scraper code to avoid any attribution issues.
+🔹 Quy trình hoạt động
 
-[^2]: Full disclosure, I actually didn't check that my solutions were _correct_, I only checked that they were _complete_ with no unmarked tiles. I was planning on using an existing solver to fully verify my solutions, but in practice I never observed my solver to mis-mark a tile, so I think that 87% is still a reasonable proxy for correct solutions.
+Khởi tạo lưới → tạo ngẫu nhiên lời giải.
+
+Trích xuất gợi ý (clues) từ lời giải.
+
+Giao diện người chơi → nhập tọa độ, hệ thống kiểm tra đúng/sai.
+
+Lưu và tải puzzle → hỗ trợ nhiều bộ dữ liệu.
+
+Gợi ý thông minh (Hint) → chỉ ra 1 ô chắc chắn đúng.
+
+Kiểm tra kết quả → thông báo chiến thắng.
+
+🔹 Điểm khác biệt
+
+Không giải hết puzzle → chỉ đưa gợi ý.
+
+Dựa vào suy luận thay vì vét cạn brute-force.
+
+Chương 4: Kết quả và thực nghiệm
+🔹 Tạo dữ liệu
+
+generate_solution: Tạo lời giải gốc.
+
+extract_clues: Sinh ra manh mối hàng/cột.
+
+🔹 Đảm bảo tính giải được
+
+Tính logic ngược: Đi từ lời giải → clues.
+
+Tính nhất quán: Dữ liệu luôn hợp lệ.
+
+🔹 Quản lý dữ liệu
+
+Puzzle được lưu trong thư mục data/puzzles.
+
+Định dạng: columns = [...] và rows = [...].
+
+📊 4.1 So sánh định lượng
+Tiêu chí	Thủ công (Người chơi)	AI hỗ trợ
+Tốc độ xử lý	Chậm, phụ thuộc con người	Rất nhanh (ms)
+Sai sót	Dễ nhầm lẫn	Gần như 0
+Số bước đi	Nhiều, thử và sai	Ít hơn, hiệu quả
+Giải puzzle lớn	Rất khó	Dễ dàng
+Tài nguyên	Tư duy, kiên nhẫn	Tính toán, máy tính
+🎨 4.2 So sánh định tính
+Tiêu chí	Thủ công	AI hỗ trợ
+Trải nghiệm	Hồi hộp, dễ nản	Hỗ trợ, ít căng thẳng
+Thử thách	Rất cao	Vừa phải
+Học hỏi	Tự mò, thử-sai	Có hướng dẫn, giải thích
+Thỏa mãn	Rất lớn khi thành công	Có, nhưng ít hơn
+Tương tác	Chỉ với puzzle	Có AI đồng hành
+Chương 5: Hướng dẫn chơi
+
+Khởi chạy giao diện trên trình duyệt.
+
+Chọn số dòng/cột trong Sidebar.
+
+Nhấn "Tạo puzzle (mới)" để sinh ngẫu nhiên clues.
+
+Cách chơi:
+
+Click vào ô để tô.
+
+Đúng → ô chuyển thành ⬛.
+
+Sai → cảnh báo, không tô.
+
+Sử dụng gợi ý: Nhấn "💡 Gợi ý" để tô 1 ô đúng.
+
+Điều kiện thắng: Khi toàn bộ lưới được tô đúng → hiện thông báo chúc mừng.
+
+Chương 6: Kết luận
+
+Hệ thống AI đã hỗ trợ người chơi Nonogram hiệu quả.
+
+Sử dụng CSP và logic suy luận → đưa ra gợi ý chính xác từng bước.
+
+Giữ được niềm vui giải đố mà vẫn giảm bớt nản lòng.
+
+Chứng minh AI có thể đồng hành cùng con người, không chỉ giải thay.
